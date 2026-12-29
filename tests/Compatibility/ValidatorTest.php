@@ -2,11 +2,11 @@
 
 namespace R\DB\Tests\Compatibility;
 
+use Doctrine\Common\Annotations\AnnotationReader;
 use PHPUnit\Framework\TestCase;
 use R\DB\Schema;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Symfony\Component\Validator\ValidatorBuilder;
 
 final class AttributeValidatedRecord
 {
@@ -41,10 +41,15 @@ final class ValidatorTest extends TestCase
         self::assertCount(0, $validator->validate($record));
     }
 
-    public function testLegacyAnnotationsRemainSupported(): void
+    public function testLegacyAnnotationsRequireDoctrine(): void
     {
         $record = new AnnotationValidatedRecord();
         $validator = $this->schema()->getValidator();
+        if (!class_exists(AnnotationReader::class)) {
+            self::assertCount(0, $validator->validate($record));
+            return;
+        }
+
         // Symfony 6.4 deliberately warns on legacy annotations. Assert this
         // specific warning without masking other issues or failing the suite for it.
         $deprecations = [];
@@ -61,7 +66,7 @@ final class ValidatorTest extends TestCase
         } finally {
             restore_error_handler();
         }
-        self::assertCount(method_exists(ValidatorBuilder::class, 'enableAttributeMapping') ? 1 : 0, $deprecations);
+        self::assertCount(1, $deprecations);
         self::assertCount(1, $violations);
         self::assertSame('name', $violations->get(0)->getPropertyPath());
         $record->name = 'valid';

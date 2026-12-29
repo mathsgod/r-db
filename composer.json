@@ -17,13 +17,15 @@
         "laminas/laminas-db": "^2.12",
         "laminas/laminas-hydrator": "^4.2",
         "psr/event-dispatcher": "^1.0",
-        "symfony/validator": "^5.3 || ^6.4",
-        "doctrine/annotations": "^1.13",
+        "symfony/validator": "^6.4",
         "league/event": "^3.0",
         "symfony/cache": "^5 | ^6.0",
         "laminas/laminas-paginator": "^2.11",
         "vlucas/phpdotenv": "^5.4",
         "psr/http-message": "^1.0 || ^2.0"
+    },
+    "suggest": {
+        "doctrine/annotations": "Enable legacy Symfony Validator docblock constraints (^1.13 or ^2.0). Prefer PHP attributes."
     },
     "require-dev": {
         "phpunit/phpunit": "^11.5",

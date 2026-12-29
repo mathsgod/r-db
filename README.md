@@ -4,7 +4,7 @@
 
 ## PHP compatibility (v4)
 
-The v4 branch requires PHP 8.3 or later. Core ORM behavior is retained.
+The v4 branch requires PHP `^8.3` and Symfony Validator `^6.4`. Core ORM behavior is retained.
 PSR HTTP Message 1 and 2 are accepted, including uploaded-file conversion.
 The optional GraphQLite mapper's return type is compatible with newer
 GraphQLite interfaces; GraphQLite 6.2.3 and 8.3.1 are covered by regression tests.
@@ -33,19 +33,40 @@ creates and truncates its `RdbCompatibilityRecord` table. The original tests
 directly under `tests/` use a different, manually provisioned database fixture
 and are not included in the new PHPUnit configuration.
 
-Warnings, notices and unexpected deprecations fail the suite. All 14 regression
-tests (65 assertions), including the MySQL integration tests, pass on PHP 8.3,
-8.4 and 8.5 with Symfony Validator 6.4 and `mathsgod/php-util` 1.5.2 or later.
+Warnings, notices and unexpected deprecations fail the suite.
 
-Symfony Validator `^5.3 || ^6.4` is accepted. Both PHP attributes and legacy
-Doctrine annotations retain their validation behavior. Symfony 6.4 deliberately
-emits a deprecation when a legacy annotation constraint is used; the regression
-test explicitly checks that warning. Prefer PHP attributes (`#[Assert\NotBlank]`)
-for code that must run without this upstream deprecation.
+## Validation
+
+The default validator reads native PHP attributes without Doctrine.
+
+```php
+use Symfony\Component\Validator\Constraints as Assert;
+
+final class Customer
+{
+    #[Assert\NotBlank]
+    public string $name = '';
+}
+```
+
+**Before upgrading**, migrate any validation rules written as docblock
+annotations such as `@Assert\NotBlank` to attributes. Without Doctrine, these
+docblock constraints are ignored. If migration must wait, declare the optional
+dependency in the application.
+
+```sh
+composer require 'doctrine/annotations:^1.13 || ^2.0'
+```
+
+When the Doctrine reader is installed, r-db automatically reads both formats.
+Doctrine Annotations is abandoned and Symfony 6.4 emits a deprecation when
+loading legacy constraints. Remove the optional package after migration.
+A custom validator supplied through `Schema::setDefaultValidator()` still
+takes precedence.
 
 ## Install
 ```
-composer require mathsgod/r-db
+composer require 'mathsgod/r-db:^4.0'
 ```
 
 ## Setup

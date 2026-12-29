@@ -161,9 +161,14 @@ class Schema implements AdapterAwareInterface, EventDispatcherAware, PDOInterfac
     function getValidator(): ValidatorInterface
     {
         if (!$this->validator) {
-            $this->validator = Validation::createValidatorBuilder()
-                ->addLoader(new AnnotationLoader(new PsrCachedReader(new AnnotationReader(), new ArrayAdapter())))
-                ->getValidator();
+            $builder = Validation::createValidatorBuilder();
+            if (class_exists(AnnotationReader::class)) {
+                // Symfony 6.4's legacy loader also reads native attributes.
+                $builder->addLoader(new AnnotationLoader(new PsrCachedReader(new AnnotationReader(), new ArrayAdapter())));
+            } else {
+                $builder->enableAttributeMapping();
+            }
+            $this->validator = $builder->getValidator();
         }
         return $this->validator;
     }
